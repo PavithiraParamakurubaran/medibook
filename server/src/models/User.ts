@@ -1,4 +1,3 @@
-
 import mongoose, { Document, Schema } from "mongoose";
 
 export type UserRole = "patient" | "staff";
@@ -8,6 +7,13 @@ export interface IUser extends Document {
   email: string;
   password: string;
   role: UserRole;
+  doctorProfile?: mongoose.Types.ObjectId | null;
+
+  phoneNumber?: string;
+  dateOfBirth?: string;
+  gender?: "Male" | "Female" | "Other" | "";
+  address?: string;
+
   createdAt: Date;
   updatedAt: Date;
 }
@@ -19,6 +25,7 @@ const userSchema = new Schema<IUser>(
       required: true,
       trim: true,
     },
+
     email: {
       type: String,
       required: true,
@@ -26,16 +33,47 @@ const userSchema = new Schema<IUser>(
       lowercase: true,
       trim: true,
     },
+
     password: {
       type: String,
       required: true,
       select: false,
     },
+
     role: {
       type: String,
       enum: ["patient", "staff"],
       default: "patient",
       required: true,
+    },
+
+    doctorProfile: {
+      type: Schema.Types.ObjectId,
+      ref: "Doctor",
+      default: null,
+    },
+
+    phoneNumber: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
+    dateOfBirth: {
+      type: String,
+      default: "",
+    },
+
+    gender: {
+      type: String,
+      enum: ["Male", "Female", "Other", ""],
+      default: "",
+    },
+
+    address: {
+      type: String,
+      trim: true,
+      default: "",
     },
   },
   {

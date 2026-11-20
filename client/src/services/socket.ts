@@ -9,7 +9,7 @@ export const socket = io(SOCKET_URL, {
 });
 
 socket.on("connect", () => {
-  console.log("Connected to MediBook Socket.IO:", socket.id);
+  console.log("Connected securely to MediBook:", socket.id);
 });
 
 socket.on("connection:ready", (data: { message: string }) => {

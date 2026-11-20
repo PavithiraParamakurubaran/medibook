@@ -1,5 +1,5 @@
 
-import mongoose, { Document, Schema } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 export type AppointmentStatus =
   | "pending"
@@ -7,14 +7,15 @@ export type AppointmentStatus =
   | "cancelled"
   | "completed";
 
-export interface IAppointment extends Document {
+export interface IAppointment {
   patient: mongoose.Types.ObjectId;
   doctor: mongoose.Types.ObjectId;
   appointmentDate: Date;
+  durationMinutes: number;
   reason: string;
   status: AppointmentStatus;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 
 const appointmentSchema = new Schema<IAppointment>(
@@ -32,6 +33,12 @@ const appointmentSchema = new Schema<IAppointment>(
     appointmentDate: {
       type: Date,
       required: true,
+    },
+    durationMinutes: {
+      type: Number,
+      default: 60,
+      required: true,
+      enum: [60],
     },
     reason: {
       type: String,
@@ -51,7 +58,7 @@ const appointmentSchema = new Schema<IAppointment>(
   }
 );
 
-// Prevent two active appointments for the same doctor at the exact same time.
+// Prevent duplicate active appointments at the same start time.
 appointmentSchema.index(
   { doctor: 1, appointmentDate: 1 },
   {

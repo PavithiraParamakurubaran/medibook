@@ -1,0 +1,67 @@
+
+name: MediBook CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and Test MediBook
+    runs-on: ubuntu-latest
+
+    services:
+      mongodb:
+        image: mongo:7.0
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand(\"ping\").ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      MONGODB_TEST_URI: mongodb://127.0.0.1:27017/medibook_test
+      JWT_SECRET: github-actions-test-secret
+      DOCTOR_REGISTRATION_CODE: github-actions-doctor-code
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Run frontend tests
+        working-directory: client
+        run: npm run test
+
+      - name: Run backend tests with coverage
+        working-directory: server
+        run: npm run test -- --coverage
+
+      - name: Build frontend
+        working-directory: client
+        run: npm run build
+
+      - name: Build backend
+        working-directory: server
+        run: npm run build
