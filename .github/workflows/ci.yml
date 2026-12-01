@@ -1,5 +1,5 @@
 
-name: MediBook CI Pipeline
+name: MediBook CI/CD Pipeline
 
 on:
   push:
@@ -65,3 +65,29 @@ jobs:
       - name: Build backend
         working-directory: server
         run: npm run build
+
+  
+  deploy:
+    name: Deploy MediBook with Docker Compose
+    needs: build-and-test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Copy environment configuration
+        shell: powershell
+        run: |
+          Copy-Item "C:\Desktop\MediBook\medibook\server\.env" "$env:GITHUB_WORKSPACE\server\.env" -Force
+
+      - name: Deploy application
+        shell: powershell
+        run: |
+          docker compose -p medibook up -d --build
+
+      - name: Verify deployment
+        shell: powershell
+        run: |
+          docker compose -p medibook ps
